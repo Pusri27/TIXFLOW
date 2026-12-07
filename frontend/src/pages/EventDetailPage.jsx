@@ -26,10 +26,12 @@ export default function EventDetailPage() {
   const [queueToken, setQueueToken] = useState(null);
 
   useEffect(() => {
+    let active = true;
     setNotFound(false);
     setLoading(true);
-    fetchEventDetails();
-    fetchSeatMap();
+    Promise.all([fetchEventDetails(), fetchSeatMap()]).finally(() => {
+      if (active) setLoading(false);
+    });
 
     // Restore any seats selected right before redirecting a guest to sign in
     try {
@@ -49,7 +51,10 @@ export default function EventDetailPage() {
       fetchSeatMap();
     }, 15000);
 
-    return () => clearInterval(pollInterval);
+    return () => {
+      active = false;
+      clearInterval(pollInterval);
+    };
   }, [id]);
 
   const fetchEventDetails = async () => {
@@ -77,8 +82,6 @@ export default function EventDetailPage() {
       }
     } catch (err) {
       console.error(err);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -339,9 +342,9 @@ export default function EventDetailPage() {
             )}
 
             <div className="border-t border-[#F1F3F7] pt-4 space-y-4">
-              <div className="flex items-baseline justify-between">
-                <span className="text-sm font-semibold text-[#6B7280]">Subtotal</span>
-                <span className="font-display text-2xl sm:text-3xl font-extrabold text-[#111827]">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="text-sm font-semibold text-[#6B7280] shrink-0">Subtotal</span>
+                <span className="font-display text-xl sm:text-2xl font-extrabold text-[#111827] whitespace-nowrap tabular-nums">
                   {formatPrice(totalAmount)}
                 </span>
               </div>

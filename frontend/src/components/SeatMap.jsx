@@ -95,8 +95,8 @@ export default function SeatMap({ seatMap, selectedSeatIds, onToggleSeat }) {
       </div>
 
       {/* Curved Bowl Seat Rows */}
-      <div className="overflow-x-auto scrollbar-none py-3 bg-[#F7F8FA] rounded-2xl border border-[#E6E8EC] px-4">
-        <div className="space-y-4 min-w-[360px] max-w-xl mx-auto py-3">
+      <div className="overflow-x-auto scrollbar-none py-3 bg-[#F7F8FA] rounded-2xl border border-[#E6E8EC] px-4 sm:px-6">
+        <div className="space-y-4 w-fit min-w-[360px] mx-auto py-3 px-2">
           {Object.entries(rows).map(([rowLabel, seats]) => {
             const firstCat = seats[0] ? categoriesById[seats[0].categoryId] : null;
             return (
