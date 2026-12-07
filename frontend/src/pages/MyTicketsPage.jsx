@@ -3,7 +3,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { ticketApi, API_BASE_URL } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { Calendar, MapPin, Download, QrCode, X, Send, RefreshCw, CheckCircle2, Lock, ArrowRight, Copy, Check, Ticket } from 'lucide-react';
+import { Calendar, MapPin, Download, QrCode, X, RefreshCw, CheckCircle2, ArrowRight, Copy, Check, Ticket } from 'lucide-react';
 
 export default function MyTicketsPage() {
   const { user, loading: authLoading } = useAuth();
@@ -13,10 +13,8 @@ export default function MyTicketsPage() {
   const [showSuccessBanner, setShowSuccessBanner] = useState(false);
   const [activeQrTicket, setActiveQrTicket] = useState(null);
   const [dynamicQrData, setDynamicQrData] = useState(null);
+  const [qrCountdown, setQrCountdown] = useState(30);
   const [copiedToken, setCopiedToken] = useState(false);
-  const [transferTicketTarget, setTransferTicketTarget] = useState(null);
-  const [recipientEmail, setRecipientEmail] = useState('');
-  const [transferring, setTransferring] = useState(false);
 
   useEffect(() => {
     if (authLoading || !user) return;
@@ -36,26 +34,32 @@ export default function MyTicketsPage() {
 
   useEffect(() => {
     if (!activeQrTicket) return;
+    setQrCountdown(30);
     fetchDynamicQr(activeQrTicket.ticketCode);
-    const interval = setInterval(() => {
-      fetchDynamicQr(activeQrTicket.ticketCode);
-    }, 30000);
-    return () => clearInterval(interval);
+    const countdownInterval = setInterval(() => {
+      setQrCountdown((prev) => {
+        if (prev <= 1) {
+          fetchDynamicQr(activeQrTicket.ticketCode);
+          return 30;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(countdownInterval);
   }, [activeQrTicket]);
 
-  // Close modals on Escape key
+  // Close modal on Escape key
   useEffect(() => {
-    if (!activeQrTicket && !transferTicketTarget) return;
+    if (!activeQrTicket) return;
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         setActiveQrTicket(null);
         setDynamicQrData(null);
-        setTransferTicketTarget(null);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeQrTicket, transferTicketTarget]);
+  }, [activeQrTicket]);
 
   const fetchTickets = async (reconcile = false) => {
     try {
@@ -91,37 +95,6 @@ export default function MyTicketsPage() {
     return `${API_BASE_URL}${pdfUrl.startsWith('/') ? '' : '/'}${pdfUrl}`;
   };
 
-  const handleTransferSubmit = async (e) => {
-    e.preventDefault();
-    if (!transferTicketTarget || !recipientEmail.trim()) return;
-
-    const transferredId = transferTicketTarget.id;
-    const targetEmail = recipientEmail.trim();
-    setTransferring(true);
-    try {
-      await ticketApi.transfer(transferredId, targetEmail);
-      // Optimistically update local ticket list immediately so count & list reflect transfer in 0ms
-      setTickets((prev) => prev.filter((item) => item.id !== transferredId));
-      setTransferTicketTarget(null);
-      setRecipientEmail('');
-      showToast({
-        type: 'success',
-        title: 'Ticket Sent',
-        message: `Ticket transferred to ${targetEmail}.`,
-      });
-      await fetchTickets(false);
-    } catch (err) {
-      console.error(err);
-      showToast({
-        type: 'error',
-        title: 'Transfer Unavailable',
-        message: err.response?.data?.message || err.message || 'Checked-in tickets cannot be transferred.',
-      });
-    } finally {
-      setTransferring(false);
-    }
-  };
-
   if (!authLoading && !user) {
     return <Navigate to="/login" state={{ from: '/my-tickets' }} replace />;
   }
@@ -138,7 +111,7 @@ export default function MyTicketsPage() {
             My Tickets
           </h1>
           <p className="text-[#6B7280] text-sm mt-1">
-            Show your live QR pass at the entrance, download PDF tickets, or send a ticket to a friend.
+            Show your live QR pass at the entrance or download your PDF tickets.
           </p>
         </div>
 
@@ -282,30 +255,15 @@ export default function MyTicketsPage() {
                   <span>Show Gate QR</span>
                 </button>
 
-                <div className="grid grid-cols-2 gap-2.5">
-                  <button
-                    onClick={() => setTransferTicketTarget(t)}
-                    disabled={t.isUsed}
-                    className={`flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-full text-xs font-bold border transition-colors ${
-                      t.isUsed
-                        ? 'bg-[#F1F3F7] border-transparent text-[#9CA3AF] cursor-not-allowed'
-                        : 'bg-white hover:bg-[#F7F8FA] text-[#111827] border-[#E6E8EC] cursor-pointer'
-                    }`}
-                  >
-                    {t.isUsed ? <Lock className="w-3.5 h-3.5" /> : <Send className="w-3.5 h-3.5 text-[#E11D48]" />}
-                    <span>{t.isUsed ? 'Used' : 'Transfer'}</span>
-                  </button>
-
-                  <a
-                    href={resolvePdfHref(t.pdfUrl, t.ticketCode)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center justify-center gap-1.5 bg-white hover:bg-[#F7F8FA] text-[#111827] border border-[#E6E8EC] px-3 py-2.5 rounded-full text-xs font-bold transition-colors"
-                  >
-                    <Download className="w-3.5 h-3.5 text-[#4B5563]" />
-                    <span>PDF</span>
-                  </a>
-                </div>
+                <a
+                  href={resolvePdfHref(t.pdfUrl, t.ticketCode)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-full flex items-center justify-center gap-2 bg-white hover:bg-[#F7F8FA] text-[#111827] border border-[#E6E8EC] px-4 py-2.5 rounded-full text-xs font-bold transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5 text-[#4B5563]" />
+                  <span>Download PDF</span>
+                </a>
               </div>
             </div>
           ))}
@@ -368,9 +326,9 @@ export default function MyTicketsPage() {
             )}
 
             {!activeQrTicket.isUsed && (
-              <div className="inline-flex items-center justify-center gap-2 text-xs font-semibold text-amber-700 bg-amber-50 px-3.5 py-1.5 rounded-full">
+              <div className="inline-flex items-center justify-center gap-2 text-xs font-semibold text-amber-700 bg-amber-50 px-3.5 py-1.5 rounded-full tabular-nums">
                 <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                <span>Refreshes every 30s · Anti-screenshot</span>
+                <span>Refreshes in {qrCountdown}s</span>
               </div>
             )}
 
@@ -391,74 +349,6 @@ export default function MyTicketsPage() {
                 <Copy className="w-3.5 h-3.5 text-[#9CA3AF] shrink-0" />
               )}
             </button>
-          </div>
-        </div>
-      )}
-
-      {/* P2P Pass Transfer Modal */}
-      {transferTicketTarget && (
-        <div
-          onClick={() => setTransferTicketTarget(null)}
-          className="fixed inset-0 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center z-50 p-4"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Transfer Ticket to a Friend"
-            className="bg-white border border-[#E6E8EC] rounded-3xl p-6 sm:p-8 max-w-md w-full relative shadow-2xl space-y-5 text-left"
-          >
-            <button
-              onClick={() => setTransferTicketTarget(null)}
-              aria-label="Close transfer modal"
-              className="absolute top-4 right-4 text-[#9CA3AF] hover:text-[#111827] p-1.5 rounded-full hover:bg-[#F1F3F7] cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            <div className="space-y-1">
-              <span className="inline-block text-xs font-bold text-[#E11D48] bg-[#FFF1F2] px-3 py-1 rounded-full">
-                Send Ticket
-              </span>
-              <h3 className="font-display text-2xl font-extrabold text-[#111827] pt-1">
-                Transfer to a Friend
-              </h3>
-              <p className="text-xs sm:text-sm text-[#6B7280]">
-                Send Row {transferTicketTarget.rowLabel} · Seat #{transferTicketTarget.seatNumber} for{' '}
-                <span className="text-[#111827] font-semibold">{transferTicketTarget.eventName}</span>.
-              </p>
-            </div>
-
-            <form onSubmit={handleTransferSubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-[#374151] mb-2">
-                  Friend&apos;s Account Email
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={recipientEmail}
-                  onChange={(e) => setRecipientEmail(e.target.value)}
-                  placeholder="friend@example.com"
-                  className="w-full bg-[#F7F8FA] border border-[#E6E8EC] focus:border-[#E11D48] focus:bg-white rounded-2xl px-4 py-3 text-[#111827] text-sm outline-none transition-all"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={transferring || !recipientEmail.trim()}
-                className="w-full py-3.5 bg-[#E11D48] hover:bg-[#BE123C] text-white font-bold rounded-full shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 text-sm"
-              >
-                {transferring ? (
-                  <span>Sending Ticket...</span>
-                ) : (
-                  <>
-                    <Send className="w-4 h-4" />
-                    <span>Confirm Transfer</span>
-                  </>
-                )}
-              </button>
-            </form>
           </div>
         </div>
       )}

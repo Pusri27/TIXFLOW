@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import SeatMap from '../components/SeatMap';
 import WaitingRoomModal from '../components/WaitingRoomModal';
 import { formatPrice } from '../utils/formatPrice';
-import { Calendar, MapPin, AlertCircle, Users, ArrowLeft, ArrowRight, X, ShieldCheck, Compass } from 'lucide-react';
+import { Calendar, MapPin, AlertCircle, ArrowLeft, ArrowRight, X, ShieldCheck, Compass } from 'lucide-react';
 
 const FALLBACK_POSTER =
   'https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?auto=format&fit=crop&w=1200&q=80';
@@ -189,14 +189,6 @@ export default function EventDetailPage() {
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Events</span>
         </Link>
-
-        <button
-          onClick={() => setShowQueueModal(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-[#FFF1F2] border border-[#E6E8EC] hover:border-rose-200 text-xs font-semibold text-[#4B5563] hover:text-[#E11D48] shadow-2xs transition-all cursor-pointer"
-        >
-          <Users className="w-3.5 h-3.5 text-[#E11D48]" />
-          <span>{queueToken ? 'Queue Access Verified' : 'Preview Virtual Waiting Room'}</span>
-        </button>
       </div>
 
       {/* Bright Event Overview Card */}

@@ -161,9 +161,6 @@ export default function EventListPage() {
                   <span>Select Seats</span>
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                 </Link>
-                <span className="text-xs font-medium text-[#6B7280]">
-                  Interactive stadium map · Instant mobile pass
-                </span>
               </div>
             </div>
 

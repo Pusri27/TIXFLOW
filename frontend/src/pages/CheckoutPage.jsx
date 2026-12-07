@@ -9,8 +9,6 @@ import { Clock, CreditCard, CheckCircle2, AlertCircle, ArrowRight, ArrowLeft, Co
 const TEST_CARDS = [
   { label: 'Visa (Success)', note: 'Instant approval', number: '4242 4242 4242 4242', tone: 'text-emerald-600' },
   { label: 'Mastercard (Success)', note: 'Instant approval', number: '5555 5555 5555 4444', tone: 'text-emerald-600' },
-  { label: '3D Secure Card', note: 'Triggers OTP check', number: '4000 0000 0000 3020', tone: 'text-amber-600' },
-  { label: 'Declined Card', note: 'Bank decline test', number: '4000 0000 0000 0002', tone: 'text-rose-600' },
 ];
 
 export default function CheckoutPage() {
