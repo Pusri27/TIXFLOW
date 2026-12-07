@@ -59,7 +59,7 @@ export default function RegisterPage() {
             </div>
             <div className="flex items-center gap-3 bg-white border border-[#E6E8EC] p-3.5 rounded-2xl shadow-2xs">
               <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-              <span>Easy 1-click ticket transfers to friends</span>
+              <span>Instant PDF tickets & live rotating gate QR passes</span>
             </div>
           </div>
         </div>

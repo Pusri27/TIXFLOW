@@ -10,6 +10,13 @@ import { Calendar, MapPin, AlertCircle, ArrowLeft, ArrowRight, X, ShieldCheck, C
 const FALLBACK_POSTER =
   'https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?auto=format&fit=crop&w=1200&q=80';
 
+const CATEGORY_LABELS = {
+  CONCERT: 'Concerts',
+  MOVIE: 'Cinema',
+  SPORTS: 'Sports',
+  THEATER: 'Theater',
+};
+
 export default function EventDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -209,7 +216,7 @@ export default function EventDetailPage() {
           <div className="lg:col-span-7 space-y-5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="bg-[#FFF1F2] text-[#E11D48] px-3.5 py-1 rounded-full text-xs font-bold">
-                {event.category}
+                {CATEGORY_LABELS[event.category] || event.category}
               </span>
               <span className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full text-xs font-semibold">
                 <ShieldCheck className="w-3.5 h-3.5" />
@@ -271,10 +278,14 @@ export default function EventDetailPage() {
               Choose Your Seats
             </h2>
             <p className="text-sm text-[#6B7280]">
-              Seats curve around the main stage so you can compare sections and prices easily.
+              {event.category === 'MOVIE'
+                ? 'Seats face the main cinema screen so you can compare rows and prices easily.'
+                : event.category === 'SPORTS'
+                ? 'Seats surround the arena so you can compare sections and prices easily.'
+                : 'Seats curve around the main stage so you can compare sections and prices easily.'}
             </p>
           </div>
-          <SeatMap seatMap={seatMap} selectedSeatIds={selectedSeatIds} onToggleSeat={handleToggleSeat} />
+          <SeatMap seatMap={seatMap} category={event.category} selectedSeatIds={selectedSeatIds} onToggleSeat={handleToggleSeat} />
         </div>
 
         {/* Sticky Order Summary */}

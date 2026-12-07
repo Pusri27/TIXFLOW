@@ -49,7 +49,7 @@ export default function LoginPage() {
               Every live show, right in your pocket.
             </h1>
             <p className="text-[#4B5563] text-sm sm:text-base leading-relaxed">
-              Sign in to pick stadium seats, open your live gate QR passes, transfer tickets to friends, or manage event sales.
+              Sign in to pick seats, open your live gate QR passes, download PDF tickets, or manage event sales.
             </p>
           </div>
 

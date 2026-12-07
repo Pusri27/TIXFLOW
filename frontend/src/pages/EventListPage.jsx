@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { eventApi, adminApi } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -26,23 +26,29 @@ export default function EventListPage() {
   const [visibleCount, setVisibleCount] = useState(9);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const fetchIdRef = useRef(0);
   const isAdmin = user?.role === 'ADMIN';
 
   useEffect(() => {
     setVisibleCount(9);
-    fetchEvents();
+    fetchEvents(selectedCategory);
   }, [selectedCategory]);
 
-  const fetchEvents = async () => {
+  const fetchEvents = async (category) => {
+    const requestId = ++fetchIdRef.current;
     setLoading(true);
     try {
-      const res = await eventApi.getAll(selectedCategory);
+      const res = await eventApi.getAll(category);
+      if (requestId !== fetchIdRef.current) return;
       setEvents(Array.isArray(res.data) ? res.data : res.data?.content || []);
     } catch (err) {
+      if (requestId !== fetchIdRef.current) return;
       console.error(err);
       setEvents([]);
     } finally {
-      setLoading(false);
+      if (requestId === fetchIdRef.current) {
+        setLoading(false);
+      }
     }
   };
 

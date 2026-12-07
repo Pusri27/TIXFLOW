@@ -2,7 +2,19 @@ import React from 'react';
 import { Lock } from 'lucide-react';
 import { formatPrice, formatCompactPrice } from '../utils/formatPrice';
 
-export default function SeatMap({ seatMap, selectedSeatIds, onToggleSeat }) {
+export default function SeatMap({ seatMap, category, selectedSeatIds, onToggleSeat }) {
+  const stageLabel =
+    category === 'MOVIE'
+      ? 'CINEMA SCREEN'
+      : category === 'SPORTS'
+      ? 'ARENA / FIELD'
+      : 'MAIN STAGE';
+  const liveLabel =
+    category === 'MOVIE'
+      ? 'Live Auditorium Availability'
+      : category === 'SPORTS'
+      ? 'Live Stadium Availability'
+      : 'Live Venue Availability';
   if (!seatMap || !seatMap.seats) {
     return (
       <div className="market-card rounded-3xl p-12 text-center text-sm font-medium text-[#6B7280]">
@@ -56,7 +68,7 @@ export default function SeatMap({ seatMap, selectedSeatIds, onToggleSeat }) {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 pb-4 border-b border-[#F1F3F7]">
         <div className="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span>Live Stadium Availability</span>
+          <span>{liveLabel}</span>
         </div>
         <span className="text-xs text-[#6B7280]">
           Tap any open seat circle to select · Synced in real time
@@ -89,7 +101,7 @@ export default function SeatMap({ seatMap, selectedSeatIds, onToggleSeat }) {
             fontWeight="700"
             letterSpacing="3"
           >
-            MAIN STAGE
+            {stageLabel}
           </text>
         </svg>
       </div>
